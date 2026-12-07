@@ -37,19 +37,31 @@ input[type=text],input[type=tel],input[type=email],select{
   border:2px solid transparent;border-radius:12px;padding:11px 12px;
 }
 input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.head{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.head div{background:var(--navy);color:var(--navy-text);font-weight:700;font-size:1.1rem;padding:10px 14px;border-radius:10px}
-.head div:last-child{text-align:right}
-.card{background:var(--navy);color:var(--navy-text);border-radius:14px;padding:12px;margin-bottom:14px}
-.row{display:grid;grid-template-columns:1fr 64px minmax(120px,150px);gap:12px;align-items:center}
-.name{font-weight:700;font-size:1.1rem}
-.qr{width:64px;height:64px;background:#fff;border-radius:6px;display:grid;place-items:center;color:#272f6e;font-size:.7rem;font-weight:700;text-align:center;text-decoration:none}
-.card select{font-weight:700}
-.card select.oui{background:#d6f5e3;color:#0b5b34}
-.card select.non{background:#fde0e0;color:#8a1c1c}
-.contact{margin-top:10px;display:grid;gap:6px}
-.contact span{font-weight:700;font-size:.95rem;color:var(--navy-text)}
-.contact input{background:var(--field)}
+:root{--strip:#e8eaf7;--ok-bg:#d6f5e3;--ok-tx:#0b5b34;--ko-bg:#fde0e0;--ko-tx:#8a1c1c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--strip:#1c2150}}
+:root[data-theme="dark"]{--strip:#1c2150}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.head,.card{display:grid;grid-template-columns:minmax(0,1fr) 142px}
+.head{margin-bottom:8px}
+.head div{font-weight:700;font-size:1rem;padding:10px 12px;text-transform:uppercase;letter-spacing:.04em}
+.head .h-dispo{background:var(--navy);color:var(--navy-text);border-radius:12px 0 0 12px}
+.head .h-int{background:var(--cream);color:var(--cream-text);text-align:center;border:2px solid var(--navy);border-left:0;border-radius:0 12px 12px 0;padding:8px 10px}
+.card{border:2px solid var(--navy);border-radius:14px;overflow:hidden;margin-bottom:14px;background:var(--navy)}
+.zone-dispo{background:var(--navy);color:var(--navy-text);padding:14px 12px;display:flex;align-items:center;gap:12px;min-width:0}
+.name{flex:1;font-weight:700;font-size:1.1rem;line-height:1.25;overflow-wrap:anywhere}
+.qr{flex:none;width:64px;height:64px;background:#fff;border-radius:8px;display:grid;place-items:center;color:#272f6e;font-size:.7rem;font-weight:700;text-align:center;text-decoration:none}
+.zone-int{margin:0;border:0;border-left:4px solid var(--accent);background:var(--cream);padding:10px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
+.opt{position:relative;display:block}
+.opt input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.opt span{display:block;text-align:center;font-weight:700;padding:9px 6px;border-radius:10px;background:var(--field);color:var(--field-text);border:2px solid var(--line)}
+.opt input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+.opt input:checked + span.y{background:var(--ok-bg);color:var(--ok-tx);border-color:var(--ok-tx)}
+.opt input:checked + span.n{background:var(--ko-bg);color:var(--ko-tx);border-color:var(--ko-tx)}
+.opt input:checked + span::before{content:"✓ "}
+.contact{grid-column:1 / -1;display:grid;gap:6px;padding:10px 12px;background:var(--strip);color:var(--label);border-top:2px solid var(--navy)}
+.contact span{font-weight:700;font-size:.9rem}
+.contact input{border-color:var(--line)}
+@media (max-width:360px){.head,.card{grid-template-columns:minmax(0,1fr) 122px}.qr{width:52px;height:52px}}
 .actions{display:flex;gap:10px;margin-top:18px}
 button{flex:1;font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px;cursor:pointer}
 .save{background:var(--navy);color:#fff}
@@ -81,7 +93,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
     <input id="mail" type="email" autocomplete="email">
   </section>
 
-  <div class="head" aria-hidden="true"><div>Dispositif</div><div>Intéressé.e ?</div></div>
+  <div class="head" aria-hidden="true"><div class="h-dispo">Dispositif</div><div class="h-int">Intéressé.e ?</div></div>
 
   <div id="list"></div>
 
@@ -113,23 +125,22 @@ const list = document.getElementById("list");
 dispositifs.forEach(d=>{
   const card = document.createElement("section");
   card.className = "card";
+  card.setAttribute("aria-label", d.nom);
   card.innerHTML = `
-    <div class="row">
+    <div class="zone-dispo">
       <div class="name">${d.nom}</div>
       ${d.url ? `<a class="qr" href="${d.url}" target="_blank" rel="noopener" aria-label="Plus d’infos sur ${d.nom}">QR</a>` : `<div class="qr" aria-hidden="true">QR</div>`}
-      <select id="sel-${d.id}" aria-label="Intérêt pour ${d.nom}">
-        <option value="">Choisir…</option>
-        <option value="oui">Oui</option>
-        <option value="non">Non</option>
-      </select>
     </div>
+    <fieldset class="zone-int">
+      <legend class="sr">Intérêt pour ${d.nom}</legend>
+      <label class="opt"><input type="radio" name="int-${d.id}" value="oui"><span class="y">Oui</span></label>
+      <label class="opt"><input type="radio" name="int-${d.id}" value="non"><span class="n">Non</span></label>
+    </fieldset>
     <label class="contact">
       <span>Contact pour information</span>
       <input type="text" id="ct-${d.id}" placeholder="Nom, téléphone ou e-mail">
     </label>`;
   list.appendChild(card);
-  const sel = card.querySelector("select");
-  sel.addEventListener("change",()=>{ sel.className = sel.value; });
 });
 
 const msg = document.getElementById("msg");
@@ -140,13 +151,13 @@ function collect(){
   };
   dispositifs.forEach(d=>{
     data.dispositifs[d.nom] = {
-      interesse: document.getElementById("sel-"+d.id).value || "non renseigné",
+      interesse: (()=>{ const r = document.querySelector('input[name="int-'+d.id+'"]:checked'); return r ? (r.value==="oui" ? "Oui" : "Non") : "non renseigné"; })(),
       contact: document.getElementById("ct-"+d.id).value
     };
   });
   return data;
 }
-const DEST = "recrutement.35007@francetravail.fr";
+const DEST = "ape.35007@francetravail.fr";
 document.getElementById("save").addEventListener("click",()=>{
   const d = collect();
   const lignes = [
@@ -170,8 +181,8 @@ document.getElementById("save").addEventListener("click",()=>{
   msg.textContent = "Votre messagerie s’ouvre : vérifiez puis appuyez sur Envoyer.";
 });
 document.getElementById("reset").addEventListener("click",()=>{
-  document.querySelectorAll("input").forEach(i=>i.value="");
-  document.querySelectorAll("select").forEach(s=>{s.value="";s.className="";});
+  document.querySelectorAll("input[type=text],input[type=tel],input[type=email]").forEach(i=>i.value="");
+  document.querySelectorAll("input[type=radio]").forEach(r=>{r.checked=false;});
   msg.textContent = "Formulaire réinitialisé.";
 });
 </script>
