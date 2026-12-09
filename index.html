@@ -4,24 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Questionnaire de prospection</title>
+<meta name="claude:search" content="Questionnaire de prospection de France Travail Pro destiné aux entreprises. On renseigne les coordonnées de l’entreprise, puis on indique son intérêt (oui ou non) pour chaque dispositif avec un interrupteur, et on envoie le tout par e-mail. Formulaire coloré, adapté au mobile.">
 <style>
 :root{
-  --bg:#f4f6ff;
-  --ink:#1d1e3c;
-  --blue:#283276;
-  --blue-bright:#406bde;
-  --purple:#69408c;
-  --pink:#eb94c2;
-  --red:#eb6366;
-  --yellow:#ffcc52;
-  --lavender:#b0bff0;
-  --field:#fff;
-  --line:#c6ccef;
-  --success:#176b45;
-  --success-bg:#dff4e9;
-  --danger:#a52b35;
-  --danger-bg:#fde7e7;
-  --shadow:0 8px 24px rgba(40,50,118,.09);
+  --bg:#f4f6ff;--ink:#1d1e3c;--blue:#283276;--blue-bright:#406bde;--purple:#69408c;--pink:#eb94c2;--red:#eb6366;
+  --field:#fff;--line:#c6ccef;--shadow:0 8px 24px rgba(40,50,118,.09);
+  --yes:#1f9d62;--no:#d9363e;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -47,22 +35,16 @@ h1{
   border:1px solid #f1d8e7;border-radius:18px;padding:clamp(16px,2.5vw,24px);
   margin-bottom:22px;box-shadow:var(--shadow)
 }
-.company h2{margin:0 0 12px;text-align:left;color:var(--blue);font-size:1.3rem}
+.company h2{margin:0 0 12px;color:var(--blue);font-size:1.3rem}
 .company-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-label.f{display:block;font-size:.9rem;font-weight:700;margin:0 0 6px;color:var(--ink)}
+label.f{display:block;font-size:.9rem;font-weight:700;margin:0 0 6px}
 input[type=text],input[type=tel],input[type=email]{
   display:block;width:100%;min-width:0;font:inherit;color:var(--ink);
-  background:var(--field);border:2px solid var(--line);border-radius:12px;padding:12px 13px;
-  transition:border-color .15s,box-shadow .15s
+  background:var(--field);border:2px solid var(--line);border-radius:12px;padding:12px 13px
 }
-input:focus-visible,button:focus-visible,.switch input:focus-visible+span{
-  outline:3px solid var(--pink);outline-offset:3px
-}
+input:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{
-  min-width:0;border:1px solid #dce1f8;border-radius:18px;overflow:hidden;
-  background:#fff;box-shadow:var(--shadow)
-}
+.card{min-width:0;border:1px solid #dce1f8;border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;min-height:100px}
 .name{
   color:#fff;font-weight:750;font-size:clamp(1rem,2vw,1.15rem);line-height:1.3;
@@ -72,65 +54,40 @@ input:focus-visible,button:focus-visible,.switch input:focus-visible+span{
 .card:nth-child(4n+2) .name{background:linear-gradient(120deg,var(--purple),#8d5bb0)}
 .card:nth-child(4n+3) .name{background:linear-gradient(120deg,#b84683,var(--red))}
 .card:nth-child(4n+4) .name{background:linear-gradient(120deg,#3456b8,#687fe0)}
-fieldset{
-  margin:0;border:0;padding:12px;display:flex;align-items:center;justify-content:center;
-  background:#f3f5ff;min-width:164px
-}
+fieldset{margin:0;border:0;padding:12px;display:flex;align-items:center;justify-content:center;background:#f3f5ff;min-width:164px}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .switch-wrap{width:146px;max-width:100%;padding:0 2px}
-.switch-labels{display:flex;justify-content:space-between;margin:0 5px 5px;
-  color:#414a78;font-size:.78rem;font-weight:750}
-input.switch[type=range]{
-  appearance:none;-webkit-appearance:none;display:block;width:100%;height:34px;
-  margin:0;padding:0;border:0;border-radius:999px;background:#e4e8fb;
-  cursor:pointer;touch-action:pan-y
+.switch-labels{display:flex;justify-content:space-between;margin:0 5px 5px;font-size:.8rem;font-weight:800;color:#8a92b8}
+.switch-wrap[data-v="0"] .l-no{color:var(--no)}
+.switch-wrap[data-v="1"] .l-yes{color:var(--yes)}
+input.switch{
+  appearance:none;-webkit-appearance:none;display:block;position:relative;width:100%;height:34px;
+  margin:0;padding:0;border:0;border-radius:999px;background:var(--no);cursor:pointer;transition:background .2s
 }
-input.switch[type=range]::-webkit-slider-runnable-track{
-  height:12px;border-radius:999px;background:linear-gradient(90deg,var(--red) 0%,#dce2fa 50%,var(--blue-bright) 100%);
-  border:1px solid #c8d0f1
+input.switch::after{
+  content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .2s
 }
-input.switch[type=range]::-moz-range-track{
-  height:12px;border-radius:999px;background:linear-gradient(90deg,var(--red) 0%,#dce2fa 50%,var(--blue-bright) 100%);
-  border:1px solid #c8d0f1
-}
-input.switch[type=range]::-webkit-slider-thumb{
-  appearance:none;-webkit-appearance:none;width:30px;height:30px;margin-top:-10px;
-  border:3px solid #fff;border-radius:50%;background:var(--blue-bright);
-  box-shadow:0 2px 7px rgba(40,50,118,.3)
-}
-input.switch[type=range]::-moz-range-thumb{
-  width:24px;height:24px;border:3px solid #fff;border-radius:50%;
-  background:var(--blue-bright);box-shadow:0 2px 7px rgba(40,50,118,.3)
-}
-.contact{display:block;padding:14px 16px 16px;border-top:1px solid #e6e9f8;color:var(--ink)}
+input.switch:checked{background:var(--yes)}
+input.switch:checked::after{left:calc(100% - 30px)}
+input.switch:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
+.contact{display:block;padding:14px 16px 16px;border-top:1px solid #e6e9f8}
 .contact b{display:block;font-size:.9rem;margin-bottom:7px}
 .actions{display:flex;gap:12px;margin:24px 0 0}
-button{
-  flex:1;font:inherit;font-weight:750;border:0;border-radius:13px;padding:14px 18px;
-  cursor:pointer;transition:transform .15s,filter .15s
-}
-button:hover{filter:brightness(1.04);transform:translateY(-1px)}
+button{flex:1;font:inherit;font-weight:750;border:0;border-radius:13px;padding:14px 18px;cursor:pointer}
 .send{background:linear-gradient(110deg,var(--blue),var(--blue-bright));color:#fff;box-shadow:var(--shadow)}
 .reset{background:#fff;color:var(--blue);border:2px solid #c6ccef}
 #msg{min-height:1.5em;text-align:center;margin-top:12px;font-weight:700;line-height:1.4}
 .logo{text-align:center;margin:26px 0 4px;font-weight:800;font-size:1.2rem;color:var(--blue)}
 .logo b{color:var(--red)}
-@media(max-width:700px){
-  #list{grid-template-columns:1fr}
-  .company-grid{grid-template-columns:1fr}
-  .top{grid-template-columns:minmax(0,1fr) auto}
-  main{padding:14px}
-}
+@media(max-width:700px){#list{grid-template-columns:1fr}.company-grid{grid-template-columns:1fr}main{padding:14px}}
 @media(max-width:420px){
   .top{grid-template-columns:1fr}
   .name{min-height:66px;padding:14px 16px}
   fieldset{min-width:0;padding:10px 14px}
-  .switch{width:min(100%,260px)}
+  .switch-wrap{width:min(100%,260px)}
   .actions{flex-direction:column}
   button{width:100%}
-}
-@media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
 </style>
 </head>
@@ -162,24 +119,26 @@ button:hover{filter:brightness(1.04);transform:translateY(-1px)}
 const DEST="ape.35007@francetravail.fr";
 const D=[["poei","La POEI"],["handimatch","Handimatch"],["agilcadre","Agil’ Cadre"],["marque","Marque employeur"],["dynamique","Dynamique et perspectives"]];
 const $=id=>document.getElementById(id);
+const TXT=["Non","Oui"];
 $("list").innerHTML=D.map(([id,n])=>`
 <section class="card" aria-label="${n}">
 <div class="top"><div class="name">${n}</div>
 <fieldset><legend class="sr">Intérêt pour ${n}</legend>
-<div class="switch-wrap">
-  <div class="switch-labels" aria-hidden="true"><span>Non</span><span>Oui</span></div>
-  <input class="switch" type="range" min="0" max="2" step="1" value="1"
-         name="i-${id}" aria-label="Intérêt pour ${n} : curseur de Non à Oui">
+<div class="switch-wrap" data-v="0">
+  <div class="switch-labels" aria-hidden="true"><span class="l-no">Non</span><span class="l-yes">Oui</span></div>
+  <input class="switch" type="checkbox" role="switch" id="i-${id}" aria-label="Intérêt pour ${n}">
 </div>
 </fieldset></div>
 <label class="contact"><b>Contact pour information</b><input type="text" id="c-${id}" placeholder="Nom, téléphone ou e-mail"></label>
 </section>`).join("");
 
+function sync(r){r.parentNode.dataset.v=r.checked?1:0;}
+document.querySelectorAll("input.switch").forEach(r=>r.addEventListener("change",()=>sync(r)));
+
 $("send").addEventListener("click",()=>{
 const L=["Questionnaire de prospection","","L’entreprise","Nom : "+$("nom").value,"Téléphone : "+$("tel").value,"E-mail : "+$("mail").value,""];
 D.forEach(([id,n])=>{
-const r=document.querySelector('input[name="i-'+id+'"]:checked');
-L.push(n+" : "+(r?r.value:"non renseigné"),"   Contact pour information : "+($("c-"+id).value||"-"));
+L.push(n+" : "+TXT[+$("i-"+id).checked],"   Contact pour information : "+($("c-"+id).value||"-"));
 });
 const s="Questionnaire de prospection - "+($("nom").value||"entreprise");
 const a=document.createElement("a");
@@ -189,7 +148,7 @@ $("msg").textContent="Votre messagerie s’ouvre : vérifiez puis appuyez sur En
 });
 $("reset").addEventListener("click",()=>{
 document.querySelectorAll("input[type=text],input[type=tel],input[type=email]").forEach(i=>i.value="");
-document.querySelectorAll("input.switch[type=range]").forEach(r=>r.value="1");
+document.querySelectorAll("input.switch").forEach(r=>{r.checked=false;sync(r);});
 $("msg").textContent="Formulaire réinitialisé.";
 });
 </script>
